@@ -1,0 +1,7 @@
+profile/
+state.json
+radar.log
+config.json
+.env
+data/
+node_modules/

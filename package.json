@@ -1,0 +1,16 @@
+{
+  "name": "threads-radar",
+  "version": "0.1.0",
+  "description": "Находит в Threads ветки, которые разгоняются в первые два часа, и шлёт их в Telegram",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "login": "node radar.mjs login",
+    "scan": "node radar.mjs scan",
+    "dry": "node radar.mjs dry",
+    "test": "node radar.mjs test"
+  },
+  "dependencies": {
+    "playwright": "^1.44.0"
+  }
+}

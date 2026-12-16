@@ -82,12 +82,18 @@ const GRAB = async (rounds) => {
 };
 
 /** Подсказка, с чем заходить в ветку: по словам поста выбирается твой опыт из config.json. Это не текст ответа. */
+// слово должно начинаться с начала слова в тексте, иначе «ии» находится внутри «организации»
+const hasWord = (low, w) => new RegExp('(^|[^a-zа-яё])' + w + (w.length <= 3 ? '($|[^a-zа-яё])' : ''), 'i').test(low);
 function hint(text) {
   const low = text.toLowerCase();
-  // слово должно начинаться с начала слова в тексте, иначе «ии» находится внутри «организации»
-  const has = (w) => new RegExp('(^|[^a-zа-яё])' + w +(w.length <= 3 ? '($|[^a-zа-яё])' : ''), 'i').test(low);
-  const found = CFG.angles.filter((a) => a.words.some(has)).slice(0, 2).map((a) => a.say);
+  const found = CFG.angles.filter((a) => a.words.some((w) => hasWord(low, w))).slice(0, 2).map((a) => a.say);
   return found.length ? found.join(' Или: ') : CFG.defaultAngle;
+}
+/** Пост по теме: в тексте есть слово из topicWords или из подсказок angles. Без этого лента шлёт котиков и снег. */
+function onTopic(text) {
+  if (!CFG.topicWords?.length) return true;
+  const low = text.toLowerCase();
+  return [...CFG.topicWords, ...CFG.angles.flatMap((a) => a.words)].some((w) => hasWord(low, w));
 }
 
 function pick(p, prev, now) {
@@ -96,6 +102,7 @@ function pick(p, prev, now) {
   if (p.u.includes(`/@${CFG.me}/`)) return null;
   if (CFG.skipWords.some((w) => p.t.toLowerCase().includes(w))) return null;
   if (p.r > p.l * 3 && p.r > 60) return null; // ветка-сборник: ответов втрое больше лайков, наш ответ утонет
+  if (!onTopic(p.t)) return null;
   const perHour = p.l / (ageMin / 60);
   let growth = null;
   if (prev && prev.l != null) { const dt = (now - prev.seen) / 60000; if (dt >= 5) growth = (p.l - prev.l) / (dt / 60); }
